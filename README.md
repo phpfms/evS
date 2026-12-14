@@ -61,63 +61,142 @@ CREATE DATABASE todolist;
 
 ## 5. Prérequis
 
-- Java 17 ou supérieur.
-- Maven.
-- MariaDB.
-- Un IDE compatible Java (IntelliJ IDEA, Eclipse…).
+Les logiciels nécessaires au projet sont :
 
-## Installation et lancement
+- **Java JDK 17** : pour compiler et exécuter l'application.
+- **Maven** : pour gérer les dépendances du projet.
+- **MariaDB Server** : pour stocker les données.
+- **Eclipse IDE for Java Developers** : environnement de développement.
 
-Cette section décrit toutes les étapes nécessaires pour installer, configurer et lancer l'application TodoList sur un nouvel ordinateur.
+## 5. Installation et lancement
 
-### 1. Installer les logiciels nécessaires
+Cette section décrit les étapes nécessaires pour installer, configurer et lancer l'application TodoList sur un nouvel ordinateur.
 
-Avant de récupérer le projet, installer les logiciels suivants :
+### 5.1. Installer les logiciels nécessaires avec PowerShell
 
-- **Java JDK 17** : nécessaire pour compiler et exécuter l'application. Télécharger le JDK 17 depuis [Adoptium](https://adoptium.net/).
-- **Eclipse IDE for Java Developers** : environnement de développement utilisé pour ouvrir et lancer le projet. Télécharger Eclipse depuis [le site officiel](https://www.eclipse.org/downloads/).
-- **MariaDB Server** : serveur de base de données utilisé pour stocker les tâches. Télécharger MariaDB depuis [le site officiel](https://mariadb.org/download/).
+Ouvrir **PowerShell en tant qu'administrateur**.
 
-Après installation de Java, vérifier que celui-ci est correctement installé :
+Vérifier que Winget est disponible :
 
-1. Ouvrir un terminal Windows (`cmd`) ou un terminal Linux.
-2. Saisir la commande suivante :
+```powershell
+winget --version
+```
 
-   ```bash
-   java -version
-   ```
+**Installer Java JDK 17 :**
 
-3. Vérifier que la version affichée est bien Java 17.
+```powershell
+winget install --id EclipseAdoptium.Temurin.17.JDK --exact
+```
 
-Si Java n'est pas reconnu, vérifier que le JDK est correctement installé et que la variable d'environnement `JAVA_HOME` est configurée.
+Vérifier son installation :
 
-### 2. Récupérer le projet
+```powershell
+java -version
+javac -version
+```
+
+Si Java est déjà installé mais n'est pas reconnu, rechercher son emplacement sur le disque :
+
+```powershell
+Get-ChildItem C:\,D:\ -Filter javac.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
+```
+
+Adapter les lecteurs `C:\` et `D:\` si nécessaire.
+
+Le dossier contenant `javac.exe` est le dossier `bin` du JDK. Son dossier parent correspond au chemin à utiliser pour configurer Java.
+
+Par exemple, si le résultat est `D:\Java\jdk-17\bin\javac.exe`, exécuter :
+
+```powershell
+$jdk = "D:\Java\jdk-17"
+[Environment]::SetEnvironmentVariable("JAVA_HOME", $jdk, "Machine")
+
+$path = [Environment]::GetEnvironmentVariable("Path", "Machine")
+if (($path -split ';') -notcontains "$jdk\bin") {
+    [Environment]::SetEnvironmentVariable("Path", "$path;$jdk\bin", "Machine")
+}
+```
+
+Remplacer le chemin par celui trouvé sur l'ordinateur. Fermer puis rouvrir PowerShell et vérifier :
+
+```powershell
+$env:JAVA_HOME
+java -version
+javac -version
+```
+
+Dans Eclipse, vérifier également que le JDK 17 est sélectionné dans **Window → Preferences → Java → Installed JREs**. Si nécessaire, l'ajouter avec **Add → Standard VM**, en indiquant le dossier du JDK.
+
+**Installer Maven :**
+
+```powershell
+winget install --id Apache.Maven --exact
+```
+
+**Installer Eclipse IDE for Java Developers :**
+
+```powershell
+winget install --id EclipseFoundation.Eclipse.Java --exact
+```
+
+**Installer MariaDB Server :**
+
+```powershell
+winget install --id MariaDB.Server --exact
+```
+
+**Important :** après les installations, fermer puis rouvrir PowerShell pour actualiser les variables d'environnement.
+
+### 5.2. Récupérer le projet
 
 1. Télécharger le projet au format ZIP ou le cloner depuis son dépôt Git.
 2. Si le projet est téléchargé au format ZIP, extraire son contenu dans un dossier de travail, par exemple :
 
    `C:\Projets\TodoList`
 
-3. Vérifier que le dossier du projet contient le fichier `pom.xml` ainsi que le dossier `src`.
+3. Vérifier que le dossier contient le fichier `pom.xml` ainsi que le dossier `src`.
 
-### 3. Créer la base de données MariaDB
+### 5.3. Créer la base de données MariaDB
 
-1. Démarrer le service MariaDB.
-2. Ouvrir un client MariaDB, par exemple HeidiSQL ou le terminal MariaDB.
-3. Se connecter au serveur avec un compte disposant des droits nécessaires.
-4. Exécuter la commande SQL suivante :
+Vérifier que le service MariaDB est démarré :
 
-   ```sql
-   CREATE DATABASE todolist;
-   ```
+```powershell
+Get-Service MariaDB
+```
 
-5. Vérifier que la base de données `todolist` a bien été créée.
+S'il est arrêté, le démarrer :
 
-### 4. Configurer la connexion à la base de données
+```powershell
+Start-Service MariaDB
+```
 
-Les informations de connexion sont stockées dans un fichier `db.properties`, situé à la racine du projet, au même niveau que le fichier `pom.xml`.
+Se connecter à MariaDB :
 
-Le fichier doit contenir les paramètres suivants :
+```powershell
+$mariadb = Get-ChildItem "C:\Program Files\MariaDB*\bin\mariadb.exe" | Select-Object -First 1 -ExpandProperty FullName
+& $mariadb -u root -p
+```
+
+Saisir le mot de passe `root`, puis exécuter :
+
+```sql
+CREATE DATABASE IF NOT EXISTS todolist
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Vérifier la création :
+
+```sql
+SHOW DATABASES;
+EXIT;
+```
+
+### 5.4. Configurer la connexion à la base de données
+
+Les informations de connexion sont stockées dans le fichier `db.properties`, situé à la racine du projet, au même niveau que le fichier `pom.xml`.
+
+Le fichier doit contenir :
 
 ```properties
 spring.datasource.url=jdbc:mariadb://localhost:3306/todolist
@@ -126,22 +205,19 @@ spring.datasource.password=VOTRE_MOT_DE_PASSE
 spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
 ```
 
-Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe du compte MariaDB utilisé.
+Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe `root` défini lors de l'installation.
 
-Si un autre compte que `root` est utilisé, modifier également la valeur de `spring.datasource.username`.
+**Important :** le fichier `db.properties` doit être explicitement importé dans la configuration Spring Boot via `application.properties`. Sa présence à la racine du projet ne suffit pas pour qu'il soit automatiquement chargé.
 
-**Important :** le fichier `db.properties` doit être explicitement importé dans la configuration Spring Boot via `application.properties`. Il ne suffit pas de le placer à la racine du projet pour qu'il soit automatiquement chargé.
-
-### 5. Importer le projet dans Eclipse
+### 5.5. Importer le projet dans Eclipse
 
 1. Ouvrir Eclipse.
-2. Dans le menu, sélectionner **File → Import**.
+2. Sélectionner **File → Import**.
 3. Développer la catégorie **Maven**.
 4. Sélectionner **Existing Maven Projects**, puis cliquer sur **Next**.
-5. Cliquer sur **Browse** et sélectionner le dossier du projet, celui qui contient le fichier `pom.xml`.
-6. Vérifier que le fichier `pom.xml` apparaît dans la liste des projets détectés.
-7. Cocher le projet, puis cliquer sur **Finish**.
-8. Attendre la fin de l'importation et du téléchargement des dépendances Maven. Cette opération peut prendre quelques minutes.
+5. Sélectionner le dossier contenant le fichier `pom.xml`.
+6. Cocher le projet détecté, puis cliquer sur **Finish**.
+7. Attendre la fin de l'importation et du téléchargement des dépendances Maven.
 
 Si Eclipse affiche des erreurs liées à Maven :
 
@@ -149,8 +225,11 @@ Si Eclipse affiche des erreurs liées à Maven :
 2. Sélectionner **Maven → Update Project**.
 3. Valider et attendre la fin de la mise à jour.
 
+### 5.6. Lancer l'application
 
-## **6. Installation et configuration de MariaDB pour le projet Eclipse**
+Dans Eclipse, ouvrir la classe principale de l'application Spring Boot, puis faire un clic droit et sélectionner **Run As → Java Application** ou **Spring Boot App**, selon les options disponibles.
+
+Vérifier dans la console qu'aucune erreur de connexion à MariaDB n'apparaît.
 
 Cette procédure permet d'installer le serveur MariaDB, de créer la base de données TodoList et de configurer la connexion avec le projet Java dans Eclipse.
 
