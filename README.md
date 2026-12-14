@@ -66,17 +66,123 @@ CREATE DATABASE todolist;
 - MariaDB.
 - Un IDE compatible Java (IntelliJ IDEA, Eclipse…).
 
-## 6. Installation et lancement
+## Installation et lancement
 
-1. Cloner ou télécharger le projet.
-2. Créer la base de données `todolist`.
-3. Configurer les informations de connexion dans `db.properties`.
-4. Ouvrir le projet avec un IDE ou un terminal.
-5. Lancer l'application avec Maven :
+Cette section décrit toutes les étapes nécessaires pour installer, configurer et lancer l'application TodoList sur un nouvel ordinateur.
 
+### 1. Installer les logiciels nécessaires
+
+Avant de récupérer le projet, installer les logiciels suivants :
+
+- **Java JDK 17** : nécessaire pour compiler et exécuter l'application. Télécharger le JDK 17 depuis [Adoptium](https://adoptium.net/).
+- **Eclipse IDE for Java Developers** : environnement de développement utilisé pour ouvrir et lancer le projet. Télécharger Eclipse depuis [le site officiel](https://www.eclipse.org/downloads/).
+- **MariaDB Server** : serveur de base de données utilisé pour stocker les tâches. Télécharger MariaDB depuis [le site officiel](https://mariadb.org/download/).
+
+Après installation de Java, vérifier que celui-ci est correctement installé :
+
+1. Ouvrir un terminal Windows (`cmd`) ou un terminal Linux.
+2. Saisir la commande suivante :
+
+   ```bash
+   java -version
+   ```
+
+3. Vérifier que la version affichée est bien Java 17.
+
+Si Java n'est pas reconnu, vérifier que le JDK est correctement installé et que la variable d'environnement `JAVA_HOME` est configurée.
+
+### 2. Récupérer le projet
+
+1. Télécharger le projet au format ZIP ou le cloner depuis son dépôt Git.
+2. Si le projet est téléchargé au format ZIP, extraire son contenu dans un dossier de travail, par exemple :
+
+   `C:\Projets\TodoList`
+
+3. Vérifier que le dossier du projet contient le fichier `pom.xml` ainsi que le dossier `src`.
+
+### 3. Créer la base de données MariaDB
+
+1. Démarrer le service MariaDB.
+2. Ouvrir un client MariaDB, par exemple HeidiSQL ou le terminal MariaDB.
+3. Se connecter au serveur avec un compte disposant des droits nécessaires.
+4. Exécuter la commande SQL suivante :
+
+   ```sql
+   CREATE DATABASE todolist;
+   ```
+
+5. Vérifier que la base de données `todolist` a bien été créée.
+
+### 4. Configurer la connexion à la base de données
+
+Les informations de connexion sont stockées dans un fichier `db.properties`, situé à la racine du projet, au même niveau que le fichier `pom.xml`.
+
+Le fichier doit contenir les paramètres suivants :
+
+```properties
+spring.datasource.url=jdbc:mariadb://localhost:3306/todolist
+spring.datasource.username=root
+spring.datasource.password=VOTRE_MOT_DE_PASSE
+spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
+```
+
+Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe du compte MariaDB utilisé.
+
+Si un autre compte que `root` est utilisé, modifier également la valeur de `spring.datasource.username`.
+
+**Important :** le fichier `db.properties` doit être explicitement importé dans la configuration Spring Boot via `application.properties`. Il ne suffit pas de le placer à la racine du projet pour qu'il soit automatiquement chargé.
+
+### 5. Importer le projet dans Eclipse
+
+1. Ouvrir Eclipse.
+2. Dans le menu, sélectionner **File → Import**.
+3. Développer la catégorie **Maven**.
+4. Sélectionner **Existing Maven Projects**, puis cliquer sur **Next**.
+5. Cliquer sur **Browse** et sélectionner le dossier du projet, celui qui contient le fichier `pom.xml`.
+6. Vérifier que le fichier `pom.xml` apparaît dans la liste des projets détectés.
+7. Cocher le projet, puis cliquer sur **Finish**.
+8. Attendre la fin de l'importation et du téléchargement des dépendances Maven. Cette opération peut prendre quelques minutes.
+
+Si Eclipse affiche des erreurs liées à Maven :
+
+1. Faire un clic droit sur le projet.
+2. Sélectionner **Maven → Update Project**.
+3. Valider et attendre la fin de la mise à jour.
+
+### 6. Lancer l'application depuis Eclipse
+
+1. Dans l'explorateur de projets Eclipse, ouvrir `src/main/java`.
+2. Accéder au package `pays.entreprise.eval`.
+3. Repérer la classe principale `ToDoApplication.java`.
+4. Faire un clic droit sur cette classe.
+5. Sélectionner **Run As → Java Application**.
+6. Consulter la fenêtre **Console** d'Eclipse.
+7. Attendre que le message indiquant le démarrage de l'application Spring Boot apparaisse.
+
+L'application est alors démarrée.
 ```bash
 mvn spring-boot:run
 ```
+
+### 7. Accéder à l'application
+
+1. Ouvrir un navigateur Internet.
+2. Saisir l'adresse suivante :
+
+   `http://localhost:8080`
+
+3. La page d'accueil de l'application TodoList doit s'afficher.
+
+Pour arrêter l'application, revenir dans Eclipse et cliquer sur le bouton rouge **Terminate** dans la fenêtre Console.
+
+### 8. Résolution des problèmes courants
+
+- **Java n'est pas reconnu :** vérifier l'installation du JDK 17 et la configuration de la variable d'environnement `JAVA_HOME`.
+- **Eclipse ne détecte pas le projet :** vérifier que le dossier sélectionné contient bien le fichier `pom.xml`.
+- **Les dépendances Maven ne se téléchargent pas :** vérifier la connexion Internet, puis effectuer un clic droit sur le projet et sélectionner **Maven → Update Project**.
+- **Erreur de connexion à MariaDB :** vérifier que le service MariaDB est démarré, que la base `todolist` existe et que les identifiants renseignés dans `db.properties` sont corrects.
+- **Le port 8080 est déjà utilisé :** arrêter l'autre application qui utilise ce port ou modifier le port de l'application.
+- **L'application ne démarre pas :** consulter les messages d'erreur dans la fenêtre Console d'Eclipse.
 
 6. Accéder à l'application depuis un navigateur :
 
