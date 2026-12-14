@@ -149,7 +149,125 @@ Si Eclipse affiche des erreurs liées à Maven :
 2. Sélectionner **Maven → Update Project**.
 3. Valider et attendre la fin de la mise à jour.
 
-### 6. Lancer l'application depuis Eclipse
+
+## **6. Installation et configuration de MariaDB pour le projet Eclipse**
+
+Cette procédure permet d'installer le serveur MariaDB, de créer la base de données TodoList et de configurer la connexion avec le projet Java dans Eclipse.
+
+### **6.1. Ouvrir PowerShell en administrateur**
+
+1. Ouvrir le menu Démarrer de Windows.
+2. Rechercher **PowerShell**.
+3. Faire un clic droit et sélectionner **Exécuter en tant qu'administrateur**.
+
+### **6.2. Vérifier Winget**
+
+Exécuter :
+
+```powershell
+winget --version
+```
+
+Si la commande n'est pas reconnue, installer ou mettre à jour **App Installer** depuis le Microsoft Store.
+
+### **6.3. Télécharger et installer MariaDB Server**
+
+Exécuter :
+
+```powershell
+winget install --id MariaDB.Server --exact
+```
+
+Pendant l'installation :
+
+- Définir un mot de passe pour l'utilisateur `root`.
+- Conserver le port par défaut `3306`.
+- Installer MariaDB comme service Windows.
+
+Documentation : [Installation de MariaDB sous Windows](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/installing-mariadb/binary-packages/installing-mariadb-msi-packages-on-windows).
+
+### **6.4. Démarrer le service MariaDB**
+
+Vérifier le service :
+
+```powershell
+Get-Service *Maria*
+```
+
+S'il est arrêté, le démarrer :
+
+```powershell
+Start-Service MariaDB
+```
+
+### **6.5. Créer la base de données TodoList**
+
+Localiser le client MariaDB :
+
+```powershell
+$mariadb = Get-ChildItem "C:\Program Files\MariaDB*\bin\mariadb.exe" | Select-Object -First 1 -ExpandProperty FullName
+```
+
+Se connecter :
+
+```powershell
+& $mariadb -u root -p
+```
+
+Saisir le mot de passe `root`, puis exécuter :
+
+```sql
+CREATE DATABASE IF NOT EXISTS todolist
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
+
+Vérifier la création :
+
+```sql
+SHOW DATABASES;
+```
+
+Puis quitter :
+
+```sql
+EXIT;
+```
+
+### **6.6. Configurer le pilote JDBC dans Eclipse**
+
+Le serveur MariaDB et le pilote JDBC sont deux éléments différents. Le serveur est installé sur Windows, tandis que le pilote **MariaDB Connector/J** permet au projet Java de communiquer avec la base de données.
+
+Si le projet utilise Maven, vérifier que la dépendance suivante est présente dans le fichier `pom.xml` :
+
+```xml
+<dependency>
+    <groupId>org.mariadb.jdbc</groupId>
+    <artifactId>mariadb-java-client</artifactId>
+    <version>3.5.7</version>
+</dependency>
+```
+
+Dans Eclipse, actualiser ensuite le projet Maven avec **Maven > Update Project**.
+
+### **6.7. Configurer la connexion à la base de données**
+
+Ouvrir le fichier `db.properties`, situé à la racine du projet `eval`, et vérifier les paramètres :
+
+```properties
+spring.datasource.url=jdbc:mariadb://localhost:3306/todolist
+spring.datasource.username=root
+spring.datasource.password=VOTRE_MOT_DE_PASSE
+spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
+```
+
+Remplacer `VOTRE_MOT_DE_PASSE` par le mot de passe `root` défini lors de l'installation.
+
+Le projet Eclipse est maintenant configuré pour communiquer avec le serveur MariaDB.
+
+**Remarque :** cette procédure suppose que MariaDB utilise le service `MariaDB` et le port `3306`.
+
+### 7. Lancer l'application depuis Eclipse
 
 1. Dans l'explorateur de projets Eclipse, ouvrir `src/main/java`.
 2. Accéder au package `pays.entreprise.eval`.
@@ -164,7 +282,7 @@ L'application est alors démarrée.
 mvn spring-boot:run
 ```
 
-### 7. Accéder à l'application
+### 8. Accéder à l'application
 
 1. Ouvrir un navigateur Internet.
 2. Saisir l'adresse suivante :
@@ -175,21 +293,14 @@ mvn spring-boot:run
 
 Pour arrêter l'application, revenir dans Eclipse et cliquer sur le bouton rouge **Terminate** dans la fenêtre Console.
 
-### 8. Résolution des problèmes courants
 
-- **Java n'est pas reconnu :** vérifier l'installation du JDK 17 et la configuration de la variable d'environnement `JAVA_HOME`.
-- **Eclipse ne détecte pas le projet :** vérifier que le dossier sélectionné contient bien le fichier `pom.xml`.
-- **Les dépendances Maven ne se téléchargent pas :** vérifier la connexion Internet, puis effectuer un clic droit sur le projet et sélectionner **Maven → Update Project**.
-- **Erreur de connexion à MariaDB :** vérifier que le service MariaDB est démarré, que la base `todolist` existe et que les identifiants renseignés dans `db.properties` sont corrects.
-- **Le port 8080 est déjà utilisé :** arrêter l'autre application qui utilise ce port ou modifier le port de l'application.
-- **L'application ne démarre pas :** consulter les messages d'erreur dans la fenêtre Console d'Eclipse.
 
-6. Accéder à l'application depuis un navigateur :
+### 9. Accéder à l'application depuis un navigateur :
 
 http://localhost:8080
 
 ---
 
-## 7. Documentation complémentaire
+## 10. Documentation complémentaire
 
 Les fonctionnalités détaillées de l'application sont décrites dans le fichier `SPECS.md`.
