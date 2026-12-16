@@ -198,13 +198,13 @@ Une table `task` permet de stocker les tâches.
 
 La structure minimale attendue est la suivante :
 
-| Champ | Type indicatif | Description |
-|---|---|---|
-| `id` | BIGINT | Clé primaire auto-incrémentée. |
-| `name` | VARCHAR(255) | Nom de la tâche. |
-| `date` | DATE | Date associée à la tâche. |
-| `description` | TEXT | Description de la tâche. |
-| `category` | VARCHAR(100) | Catégorie facultative. |
+| Champ         | Type indicatif | Description                    |
+| ------------- | -------------- | ------------------------------ |
+| `id`          | BIGINT         | Clé primaire auto-incrémentée. |
+| `name`        | VARCHAR(255)   | Nom de la tâche.               |
+| `date`        | DATE           | Date associée à la tâche.      |
+| `description` | TEXT           | Description de la tâche.       |
+| `category`    | VARCHAR(100)   | Catégorie facultative.         |
 
 La gestion de la création de la table est assurée par Hibernate via la configuration de Spring Boot.
 
