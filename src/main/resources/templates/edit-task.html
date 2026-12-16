@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Modifier une tache</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container form-container">
+
+    <h1>Modifier une tache</h1>
+
+    <form th:action="@{/tasks/{id}(id=${task.id})}"
+          th:object="${task}"
+          method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <label>Nom *</label>
+        <input type="text" th:field="*{name}" required>
+        <p class="error" th:errors="*{name}"></p>
+
+        <label>Date *</label>
+        <input type="date" th:field="*{date}" required>
+        <p class="error" th:errors="*{date}"></p>
+
+        <label>Description</label>
+        <textarea th:field="*{description}" rows="4"></textarea>
+
+        <label>Categorie (facultatif)</label>
+        <input type="text" th:field="*{category}">
+
+        <div class="form-actions">
+            <button type="submit">Enregistrer les modifications</button>
+            <a href="/tasks" class="button secondary">Annuler</a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

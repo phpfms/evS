@@ -193,7 +193,23 @@ Le chemin `./db.properties` est relatif au répertoire de travail utilisé au la
 
 Si nécessaire, faire un clic droit sur le projet et sélectionner **Maven → Update Project**.
 
-### 6.5. Lancer l'application
+### 6.5. Installer Lombok dans Eclipse
+
+Le projet utilise **Lombok** pour réduire le code répétitif, notamment grâce aux annotations `@Getter`, `@Setter` et `@Data`.
+
+Pour que ces annotations soient correctement reconnues par Eclipse, il est nécessaire d'installer Lombok dans l'IDE.
+1. Télécharger le fichier `lombok.jar` depuis le [site officiel de Lombok](https://projectlombok.org/download).
+2. Exécuter le fichier téléchargé avec Java :
+    ``` 
+    java -jar lombok.jar
+    ```
+3. Dans la fenêtre d'installation, sélectionner le répertoire d'installation d'Eclipse si celui-ci n'est pas détecté automatiquement.
+4. Cliquer sur **Install / Update**.
+5. Redémarrer Eclipse.
+    
+**Remarque :** la dépendance Lombok est déjà déclarée dans le fichier `pom.xml` du projet. Cette installation supplémentaire permet à Eclipse de prendre en charge les annotations Lombok lors de l'édition du code.
+
+### 6.6. Lancer l'application
 
 1. Dans l'explorateur de projets Eclipse, ouvrir `src/main/java`.
 2. Accéder au package `pays.entreprise.todolist`.
@@ -202,7 +218,7 @@ Si nécessaire, faire un clic droit sur le projet et sélectionner **Maven → U
 
 Vérifier dans la console qu'aucune erreur ne survient au démarrage.
 
-### 6.6. Accéder à l'application
+### 6.7. Accéder à l'application
 
 Ouvrir un navigateur et accéder à l'adresse :
 

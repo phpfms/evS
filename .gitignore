@@ -1,37 +1,32 @@
-# --- Configuration sensible ---
+# Configuration sensible
 db.properties
 
-# --- Compilation ---
+# Maven / compilation
+target/
 *.class
 bin/
-target/
 out/
 build/
 
-# --- Eclipse ---
+# Eclipse
 .classpath
 .project
 .settings/
 .metadata/
 
-# --- IntelliJ ---
+# IntelliJ
 .idea/
 *.iml
 
-# --- VS Code ---
+# VS Code
 .vscode/
 
-# --- Système ---
+# Systeme
 .DS_Store
 Thumbs.db
 
-# --- Logs et divers ---
+# Logs
 *.log
 *.tmp
-<<<<<<< HEAD
-*.baksave.classpath
-save.project
-save.*
-=======
 *.bak
->>>>>>> 534d1d9afcd27f52ccce5e2426855057a0613ba4
+*.baksave

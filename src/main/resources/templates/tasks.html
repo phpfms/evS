@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TodoList - Mes taches</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>TodoList</h1>
+        <p>Ma liste de taches</p>
+    </header>
+
+    <div class="toolbar">
+
+        <form action="/tasks" method="get" class="search-form">
+            <input type="text"
+                   name="q"
+                   placeholder="Rechercher une tache..."
+                   th:value="${q}">
+            <button type="submit">Rechercher</button>
+        </form>
+
+        <a href="/tasks/new" class="button">+ Ajouter une tache</a>
+
+    </div>
+
+    <div th:if="${#lists.isEmpty(tasks)}" class="empty">
+        <p>Aucune tache trouvee.</p>
+    </div>
+
+    <table th:unless="${#lists.isEmpty(tasks)}">
+
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Categorie</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="task : ${tasks}">
+
+                <td th:text="${task.name}"></td>
+
+                <td th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td>
+
+                <td th:text="${task.description}"></td>
+
+                <td th:text="${task.category}"></td>
+
+                <td class="actions">
+
+                    <a th:href="@{/tasks/{id}/edit(id=${task.id})}"
+                       class="button edit">
+                        Modifier
+                    </a>
+
+                    <form th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                          method="post"
+                          onsubmit="return confirm('Supprimer cette tache ?');">
+
+                        <button type="submit" class="delete">
+                            Supprimer
+                        </button>
+
+                    </form>
+
+                </td>
+
+            </tr>
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+</html>
