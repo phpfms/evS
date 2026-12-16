@@ -1,5 +1,5 @@
 # Configuration sensible
-db.properties
+/db.properties
 
 # Maven / compilation
 target/
