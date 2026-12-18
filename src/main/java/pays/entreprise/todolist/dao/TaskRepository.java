@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import pays.entreprise.todolist.entities.Task;
 /*
- * Classe qui communique avec la base de données
+ * Interface qui communique avec la base de données
  * */
 public interface TaskRepository extends JpaRepository<Task, Long> {
 

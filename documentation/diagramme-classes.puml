@@ -1,0 +1,99 @@
+
+@startuml
+
+title Diagramme de classes - TodoList
+
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+
+' =========================
+' APPLICATION
+' =========================
+
+class TodoListApplication {
+    +main(args: String[]): void
+}
+
+' =========================
+' CONTROLLER
+' =========================
+
+class TaskController {
+    -taskService: TaskService
+
+    +TaskController(taskService: TaskService)
+    +home(): String
+    +listTasks(q: String, model: Model): String
+    +addForm(model: Model): String
+    +addTask(task: Task, result: BindingResult): String
+    +editForm(id: Long, model: Model): String
+    +updateTask(id: Long, task: Task, result: BindingResult): String
+    +deleteTask(id: Long): String
+}
+
+' =========================
+' SERVICE
+' =========================
+
+class TaskService {
+    -taskRepository: TaskRepository
+
+    +TaskService(taskRepository: TaskRepository)
+    +getAllTasks(): List<Task>
+    +searchTasks(name: String): List<Task>
+    +getTaskById(id: Long): Task
+    +saveTask(task: Task): Task
+    +deleteTask(id: Long): void
+}
+
+' =========================
+' REPOSITORY
+' =========================
+
+interface TaskRepository {
+    +findAllByOrderByDateAsc(): List<Task>
+    +findByNameContainingIgnoreCaseOrderByDateAsc(name: String): List<Task>
+}
+
+interface "JpaRepository<T, ID>" as JpaRepository
+
+' =========================
+' ENTITE TASK
+' =========================
+
+class Task {
+    -id: Long
+    -name: String
+    -date: LocalDate
+    -description: String
+    -category: String
+
+    +Task()
+    +getId(): Long
+    +setId(id: Long): void
+    +getName(): String
+    +setName(name: String): void
+    +getDate(): LocalDate
+    +setDate(date: LocalDate): void
+    +getDescription(): String
+    +setDescription(description: String): void
+    +getCategory(): String
+    +setCategory(category: String): void
+}
+
+' =========================
+' RELATIONS
+' =========================
+
+TaskController "1" --> "1" TaskService : taskService
+
+TaskService "1" --> "1" TaskRepository : taskRepository
+
+TaskService ..> Task : utilise
+
+TaskRepository "1" --> "0..*" Task : gère
+
+TaskRepository --|> JpaRepository : extends
+
+@enduml
