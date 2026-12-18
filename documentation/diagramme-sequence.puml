@@ -1,0 +1,133 @@
+
+@startuml
+
+title Diagramme de séquence\nAjouter une tâche
+
+skinparam backgroundColor white
+
+skinparam sequence {
+    ArrowColor #333333
+    LifeLineBorderColor #228B22
+    LifeLineBackgroundColor white
+    ParticipantBorderColor #228B22
+    ParticipantBackgroundColor #E8F5E9
+    ActorBorderColor #C62828
+    ActorBackgroundColor #FFEBEE
+    BoxBorderColor #C62828
+    ActivationBorderColor #228B22
+    ActivationBackgroundColor #C8E6C9
+}
+
+actor Utilisateur
+
+participant "Interface web\n(Thymeleaf)" as UI #FFF3CC
+participant TaskController as TC
+participant "Task\n(objet)" as T #E8F5E9
+participant TaskService as TS
+participant TaskRepository as TR
+database "BDD" as DB #FFF3CC
+
+== Affichage du formulaire ==
+
+Utilisateur -> UI : Cliquer sur Ajouter une tâche
+
+UI -> TC : GET /tasks/new
+
+activate TC
+
+create T
+TC -> T : new Task()
+
+TC --> UI : add-task.html
+
+deactivate TC
+
+UI --> Utilisateur : Afficher le formulaire
+
+== Soumission du formulaire ==
+
+Utilisateur -> UI : Saisir les informations\net cliquer sur Enregistrer
+
+UI -> TC : POST /tasks\n@Valid Task + BindingResult
+
+activate TC
+
+TC -> TC : Vérifier les erreurs\n(result.hasErrors())
+
+alt Données invalides
+
+    TC --> UI : Retourner add-task.html\navec les erreurs
+
+    UI --> Utilisateur : Afficher les erreurs
+
+else Données valides
+
+    TC -> TS : saveTask(task)
+    activate TS
+
+    TS -> TR : save(task)
+    activate TR
+
+    TR -> DB : INSERT INTO task
+    activate DB
+
+    DB --> TR : Enregistrement effectué
+
+    deactivate DB
+
+    TR --> TS : Task enregistrée
+
+    deactivate TR
+
+    TS --> TC : Task enregistrée
+
+    deactivate TS
+
+    TC --> UI : redirect:/tasks
+
+    UI -> TC : GET /tasks
+    activate TC
+
+    TC -> TS : searchTasks("")
+    activate TS
+
+    TS -> TR : findAllByOrderByDateAsc()
+    activate TR
+
+    TR -> DB : SELECT * FROM task
+    activate DB
+
+    DB --> TR : Liste des tâches
+
+    deactivate DB
+
+    TR --> TS : Liste des tâches
+
+    deactivate TR
+
+    TS --> TC : Liste des tâches
+
+    deactivate TS
+
+    TC --> UI : tasks.html
+
+    deactivate TC
+
+    UI --> Utilisateur : Afficher la liste des tâches
+
+end
+
+legend bottom left
+  **LEGENDE UML – DIAGRAMME DE SEQUENCE**
+  **1. Acteur :** Utilisateur, personne interagissant avec l'application.
+  **2. Participant :** Composant ou classe intervenant dans le scénario.
+  **3. Ligne de vie (trait vertical discontinu) :** Représente l'existence du participant.
+  **4. Message synchrone (flèche continue) :** `A ---> B : operation()` — Envoi d'une demande et attente du traitement.
+  **5. Message de retour (flèche discontinue) :** `B - - -> A : résultat` — Transmission du résultat.
+  **6. Activation (rectangle vertical) :** Période d'exécution d'une opération.
+  **7. Fragment ALT :** `alt / else` — Représente les différents scénarios conditionnels (données valides / invalides).
+  **8. Création d'objet :** `create` — Représente l'instanciation d'un nouvel objet.
+  **9. Base de données :** Stockage et récupération des données.
+endlegend
+
+@enduml
