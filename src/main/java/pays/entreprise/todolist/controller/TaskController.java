@@ -17,7 +17,6 @@ public class TaskController {
 
     private final TaskService taskService;
 
-    // Page d'accueil : liste des taches
     @GetMapping("/")
     public String home() {
         return "redirect:/tasks";
@@ -34,7 +33,6 @@ public class TaskController {
         return "tasks";
     }
 
-    // Ajouter une tache
     @GetMapping("/tasks/new")
     public String addForm(Model model) {
         model.addAttribute("task", new Task());
@@ -55,7 +53,6 @@ public class TaskController {
         return "redirect:/tasks";
     }
 
-    // Modifier une tache
     @GetMapping("/tasks/{id}/edit")
     public String editForm(
             @PathVariable Long id,
@@ -82,7 +79,6 @@ public class TaskController {
         return "redirect:/tasks";
     }
 
-    // Supprimer une tache
     @PostMapping("/tasks/{id}/delete")
     public String deleteTask(@PathVariable Long id) {
 
