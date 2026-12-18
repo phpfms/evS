@@ -320,3 +320,62 @@ Ainsi, les fichiers de configuration locaux ne sont pas partagés entre les ordi
     
 
 Ces deux ports correspondent à deux services différents et ne doivent pas être confondus.
+
+## 9. Désinstallation
+
+Cette section décrit les étapes nécessaires pour supprimer l'application TodoList et les éléments associés de l'ordinateur.
+
+### 9.1. Arrêter l'application
+
+Avant toute désinstallation, vérifier que l'application n'est plus en cours d'exécution.
+
+Dans Eclipse, cliquer sur le bouton rouge **Terminate** dans la console si l'application est encore active.
+
+### 9.2. Supprimer le projet
+
+1. Fermer le projet dans Eclipse.
+    
+2. Dans l'explorateur de projets, faire un clic droit sur le projet `todolist`.
+    
+3. Sélectionner **Delete**.
+    
+4. Cocher la suppression des fichiers du disque si le projet ne doit plus être conservé.
+    
+5. Confirmer la suppression.
+    
+
+Il est également possible de supprimer directement le dossier du projet depuis l'explorateur de fichiers Windows.
+
+### 9.3. Supprimer la base de données (facultatif)
+
+Si les données enregistrées dans TodoList ne doivent plus être conservées, il est possible de supprimer la base de données MariaDB.
+
+Se connecter à MariaDB depuis PowerShell :
+
+```
+$mariadb = Get-ChildItem "C:\Program Files\MariaDB*\bin\mariadb.exe" | Select-Object -First 1 -ExpandProperty FullName
+& $mariadb -u root -p
+```
+
+Puis exécuter la commande SQL suivante :
+
+```
+DROP DATABASE IF EXISTS todolist;
+```
+
+**Attention :** cette opération supprime définitivement toutes les tâches enregistrées dans la base de données. Elle est irréversible.
+
+### 9.4. Désinstaller les outils (facultatif)
+
+Si les outils utilisés uniquement pour ce projet ne sont plus nécessaires, il est possible de les désinstaller séparément depuis les paramètres Windows, rubrique **Applications → Applications installées**.
+
+Les outils concernés peuvent être :
+
+- Eclipse IDE ;
+    
+- Java JDK 17 ;
+    
+- MariaDB Server.
+    
+
+**Remarque :** ces outils peuvent être utilisés par d'autres projets. Il n'est donc pas nécessaire de les désinstaller pour supprimer uniquement TodoList.

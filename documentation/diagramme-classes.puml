@@ -92,8 +92,45 @@ TaskService "1" --> "1" TaskRepository : taskRepository
 
 TaskService ..> Task : utilise
 
-TaskRepository "1" --> "0..*" Task : gère
+TaskRepository ..> Task : type d'entité
 
 TaskRepository --|> JpaRepository : extends
+
+' =========================
+' LEGENDE UML
+' =========================
+
+
+legend bottom left
+  **LEGENDE UML – TYPES DE RELATIONS**
+
+  **1. Association (trait continu avec pointe noire)**
+  `A --> B`
+  La flèche indique le sens de navigation :
+  A connaît B et possède une référence vers B.
+
+  **2. Dépendance (trait discontinu avec pointe noire)**
+  `A ..> B`
+  La flèche indique l'élément utilisé :
+  A utilise B ponctuellement, sans conserver de référence permanente.
+
+  **3. Héritage (trait continu avec pointe blanche)**
+  `A --|> B`
+  La pointe blanche pointe vers la classe parente :
+  A hérite de B.
+
+  **4. Réalisation / Implémentation (trait discontinu avec pointe blanche)**
+  `A ..|> B`
+  La pointe blanche pointe vers l'interface :
+  A implémente l'interface B.
+
+  **CARDINALITÉS**
+
+  `1`     : exactement un élément
+  `0..1`  : zéro ou un élément
+  `0..*`  : zéro ou plusieurs éléments
+  `1..*`  : un ou plusieurs éléments
+
+endlegend
 
 @enduml
