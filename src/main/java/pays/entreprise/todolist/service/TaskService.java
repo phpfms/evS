@@ -9,6 +9,9 @@ import lombok.RequiredArgsConstructor;
 import pays.entreprise.todolist.dao.TaskRepository;
 import pays.entreprise.todolist.entities.Task;
 
+/*
+ * Classe qui contient la logique métier
+ * */
 @Service
 @RequiredArgsConstructor
 public class TaskService {
