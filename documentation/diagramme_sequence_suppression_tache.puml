@@ -1,4 +1,4 @@
-
+```plantuml
 @startuml
 
 title Diagramme de séquence\nSupprimer une tâche
@@ -22,6 +22,7 @@ actor Utilisateur
 
 participant "Interface web\n(Thymeleaf)" as UI #FFF3CC
 participant TaskController as TC
+participant "Task\n(objet)" as T #E8F5E9
 participant TaskService as TS
 participant TaskRepository as TR
 database "BDD" as DB #FFF3CC
@@ -31,6 +32,7 @@ database "BDD" as DB #FFF3CC
 Utilisateur -> UI : Consulter la liste des tâches
 
 UI -> TC : GET /tasks
+
 activate TC
 
 TC -> TS : searchTasks("")
@@ -47,12 +49,15 @@ DB --> TR : Liste des tâches
 deactivate DB
 
 TR --> TS : Liste des tâches
+
 deactivate TR
 
 TS --> TC : Liste des tâches
+
 deactivate TS
 
 TC --> UI : tasks.html
+
 deactivate TC
 
 UI --> Utilisateur : Afficher les tâches
@@ -73,6 +78,22 @@ alt Confirmation acceptée
     TC -> TS : deleteTask(id)
     activate TS
 
+    TS -> TR : findById(id)
+    activate TR
+
+    TR -> DB : SELECT * FROM task WHERE id = ?
+    activate DB
+
+    DB --> TR : Tâche à supprimer
+
+    deactivate DB
+
+    TR --> TS : Task récupérée
+
+    deactivate TR
+
+    TS -> T : Référencer l'objet Task
+
     TS -> TR : deleteById(id)
     activate TR
 
@@ -84,12 +105,18 @@ alt Confirmation acceptée
     deactivate DB
 
     TR --> TS : Retour
+
     deactivate TR
 
-    TS --> TC : Retour
+    TS -> T : destruction d'objet
+
+
+    TS --> TC : Suppression terminée
+
     deactivate TS
 
     TC --> UI : redirect:/tasks
+
     deactivate TC
 
     UI -> TC : GET /tasks
@@ -109,12 +136,15 @@ alt Confirmation acceptée
     deactivate DB
 
     TR --> TS : Liste des tâches
+
     deactivate TR
 
     TS --> TC : Liste des tâches
+
     deactivate TS
 
     TC --> UI : tasks.html
+
     deactivate TC
 
     UI --> Utilisateur : Afficher la liste actualisée
@@ -127,6 +157,12 @@ else Confirmation annulée
 
 end
 
+== Autre scénario ==
+
+ref over Utilisateur, DB
+    [[./diagramme_sequence_ajout_tache.svg Ouvrir le diagramme « Ajouter une tâche »]]
+end ref
+
 legend bottom left
   **LEGENDE UML – DIAGRAMME DE SEQUENCE**
   **1. Acteur :** Utilisateur, personne interagissant avec l'application.
@@ -136,7 +172,9 @@ legend bottom left
   **5. Message de retour (flèche discontinue) :** `B - - -> A : résultat` — Transmission du résultat.
   **6. Activation (rectangle vertical) :** Période d'exécution d'une opération.
   **7. Fragment ALT :** `alt / else` — Représente les différents scénarios conditionnels.
-  **8. Base de données :** Stockage, suppression et récupération des données.
+  **8. Destruction d'objet :** `destroy` — Représente la fin de vie de l'objet dans le diagramme UML.
+  **9. Base de données :** Stockage, suppression et récupération des données.
 endlegend
 
 @enduml
+```

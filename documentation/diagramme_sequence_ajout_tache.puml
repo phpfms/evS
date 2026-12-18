@@ -120,8 +120,7 @@ end
 == Autre scénario ==
 
 ref over Utilisateur, DB
-    [[diagramme_sequence_suppression_tache.svg
-    Ouvrir le diagramme « Supprimer une tâche »]]
+    [[./diagramme_sequence_suppression_tache.svg Ouvrir le diagramme « Supprimer une tâche »]]
 end ref
 
 legend bottom left
